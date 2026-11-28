@@ -1,5 +1,6 @@
 package io.github.bakedlibs.dough.items;
 
+import java.lang.reflect.Method;
 import java.util.List;
 
 import javax.annotation.Nonnull;
@@ -10,7 +11,6 @@ import org.bukkit.NamespacedKey;
 import org.bukkit.Registry;
 import org.bukkit.enchantments.Enchantment;
 import org.bukkit.inventory.ItemStack;
-import org.bukkit.inventory.meta.Damageable;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.inventory.meta.LeatherArmorMeta;
 
@@ -25,6 +25,17 @@ import io.github.bakedlibs.dough.items.nms.ItemNameAdapter;
 public final class ItemUtils {
 
     private static final ItemNameAdapter adapter = ItemNameAdapter.get();
+
+    /**
+     * @implNote {@code org.bukkit.inventory.meta.Damageable} is 1.13+; 1.8 to 1.12 store the damage, and every
+     *           other data value, on the {@link ItemStack} itself. The type is only reached reflectively, so this
+     *           class loads and runs on every version.
+     */
+    private static final Class<?> DAMAGEABLE = findClass("org.bukkit.inventory.meta.Damageable");
+    private static final Method GET_DAMAGE = findMethod(DAMAGEABLE, "getDamage");
+    private static final Method SET_DAMAGE = findMethod(DAMAGEABLE, "setDamage", int.class);
+    private static final boolean CUSTOM_MODEL_DATA = findMethod(ItemMeta.class, "hasCustomModelData") != null;
+    private static final boolean REGISTRY = findClass("org.bukkit.Registry") != null;
 
     private ItemUtils() {}
 
@@ -79,16 +90,20 @@ public final class ItemUtils {
             return false;
         }
 
+        if (!hasDamageableMeta() && a.getDurability() != b.getDurability()) {
+            return false;
+        }
+
         if (a.hasItemMeta()) {
             ItemMeta aMeta = a.getItemMeta();
             ItemMeta bMeta = b.getItemMeta();
 
             // Item Damage
-            if (aMeta instanceof Damageable != bMeta instanceof Damageable) {
+            if (isDamageable(aMeta) != isDamageable(bMeta)) {
                 return false;
             }
 
-            if (aMeta instanceof Damageable && ((Damageable) aMeta).getDamage() != ((Damageable) bMeta).getDamage()) {
+            if (isDamageable(aMeta) && getDamage(aMeta) != getDamage(bMeta)) {
                 return false;
             }
 
@@ -102,11 +117,7 @@ public final class ItemUtils {
             }
 
             // Custom Model Data
-            if (aMeta.hasCustomModelData() != bMeta.hasCustomModelData()) {
-                return false;
-            }
-
-            if (aMeta.hasCustomModelData() && aMeta.getCustomModelData() != bMeta.getCustomModelData()) {
+            if (CUSTOM_MODEL_DATA && !hasSameCustomModelData(aMeta, bMeta)) {
                 return false;
             }
 
@@ -176,8 +187,10 @@ public final class ItemUtils {
         if (item.getType() != Material.AIR && item.getAmount() > 0) {
             int remove = damage;
 
-            if (!ignoreEnchantments && item.getEnchantments().containsKey(Registry.ENCHANTMENT.get(NamespacedKey.minecraft("unbreaking")))) {
-                int level = item.getEnchantmentLevel(Registry.ENCHANTMENT.get(NamespacedKey.minecraft("unbreaking")));
+            Enchantment unbreaking = ignoreEnchantments ? null : findUnbreaking();
+
+            if (unbreaking != null && item.getEnchantments().containsKey(unbreaking)) {
+                int level = item.getEnchantmentLevel(unbreaking);
 
                 for (int i = 0; i < damage; i++) {
                     if (Math.random() * 100 <= (60 + Math.floorDiv(40, (level + 1)))) {
@@ -186,13 +199,25 @@ public final class ItemUtils {
                 }
             }
 
-            ItemMeta meta = item.getItemMeta();
-            Damageable damageable = (Damageable) meta;
+            if (!hasDamageableMeta()) {
+                int newDamage = item.getDurability() + remove;
 
-            if (damageable.getDamage() + remove > item.getType().getMaxDurability()) {
+                if (newDamage > item.getType().getMaxDurability()) {
+                    item.setAmount(0);
+                } else {
+                    item.setDurability((short) newDamage);
+                }
+
+                return;
+            }
+
+            ItemMeta meta = item.getItemMeta();
+            int newDamage = getDamage(meta) + remove;
+
+            if (newDamage > item.getType().getMaxDurability()) {
                 item.setAmount(0);
             } else {
-                damageable.setDamage(damageable.getDamage() + remove);
+                setDamage(meta, newDamage);
                 item.setItemMeta(meta);
             }
         }
@@ -258,6 +283,75 @@ public final class ItemUtils {
             } else {
                 item.setAmount(item.getAmount() - amount);
             }
+        }
+    }
+
+    private static boolean hasDamageableMeta() {
+        return GET_DAMAGE != null && SET_DAMAGE != null;
+    }
+
+    private static boolean isDamageable(@Nullable ItemMeta meta) {
+        return hasDamageableMeta() && DAMAGEABLE.isInstance(meta);
+    }
+
+    private static int getDamage(@Nonnull ItemMeta meta) {
+        try {
+            return (int) GET_DAMAGE.invoke(meta);
+        } catch (ReflectiveOperationException x) {
+            throw new IllegalStateException("Could not read the damage of " + meta, x);
+        }
+    }
+
+    private static void setDamage(@Nonnull ItemMeta meta, int damage) {
+        try {
+            SET_DAMAGE.invoke(meta, damage);
+        } catch (ReflectiveOperationException x) {
+            throw new IllegalStateException("Could not set the damage of " + meta, x);
+        }
+    }
+
+    private static boolean hasSameCustomModelData(@Nonnull ItemMeta a, @Nonnull ItemMeta b) {
+        if (a.hasCustomModelData() != b.hasCustomModelData()) {
+            return false;
+        }
+
+        return !a.hasCustomModelData() || a.getCustomModelData() == b.getCustomModelData();
+    }
+
+    /**
+     * @implNote {@link Registry} is 1.14+ and {@link NamespacedKey} 1.12+; older servers only know the enchantment
+     *           by its legacy Bukkit name.
+     */
+    @SuppressWarnings("deprecation")
+    private static @Nullable Enchantment findUnbreaking() {
+        if (REGISTRY) {
+            return Registry.ENCHANTMENT.get(NamespacedKey.minecraft("unbreaking"));
+        }
+
+        return Enchantment.getByName("DURABILITY");
+    }
+
+    /**
+     * @implNote Loads without initializing: {@link Registry}'s initializer needs a running server, and this runs
+     *           in this class's own initializer.
+     */
+    private static @Nullable Class<?> findClass(@Nonnull String name) {
+        try {
+            return Class.forName(name, false, ItemUtils.class.getClassLoader());
+        } catch (ClassNotFoundException x) {
+            return null;
+        }
+    }
+
+    private static @Nullable Method findMethod(@Nullable Class<?> owner, @Nonnull String name, Class<?>... parameterTypes) {
+        if (owner == null) {
+            return null;
+        }
+
+        try {
+            return owner.getMethod(name, parameterTypes);
+        } catch (NoSuchMethodException x) {
+            return null;
         }
     }
 
