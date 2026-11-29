@@ -6,7 +6,7 @@ plugins {
 repositories {
     // org.popcraft (Bolt) only resolves correctly from CodeMC; pin the group here.
     exclusiveContent {
-        forRepository { maven("https://repo.codemc.org/repository/maven-public/") }
+        forRepository { maven("https://repo.codemc.io/repository/maven-public/") }
         filter { includeGroup("org.popcraft") }
     }
     maven("https://jitpack.io/")
@@ -14,7 +14,7 @@ repositories {
     maven("https://maven.playpro.com/")                                  // CoreProtect
     maven("https://raw.githubusercontent.com/FabioZumbi12/RedProtect/mvn-repo/")
     maven("https://ci.ender.zone/plugin/repository/everything/")         // FactionsUUID
-    maven("https://repo.codemc.org/repository/maven-public/")
+    maven("https://repo.codemc.io/repository/maven-public/")
     maven("https://maven.enginehub.org/repo/")                           // WorldEdit/WorldGuard
     maven("https://repo.panda-lang.org/releases")                        // FunnyGuilds
     maven("https://www.iani.de/nexus/content/repositories/snapshots/")   // LogBlock
