@@ -8,7 +8,7 @@ Dough is Baked Libs' core utility library, forked and lowered to Java 8 for the 
 
 ## Usage in private projects
 
- * Maven (inside the  file)
+ * Maven (inside the `pom.xml` file)
 ```xml
   <repository>
       <id>github</id>
@@ -16,13 +16,13 @@ Dough is Baked Libs' core utility library, forked and lowered to Java 8 for the 
       <snapshots><enabled>true</enabled></snapshots>
   </repository>
   <dependency>
-      <groupId>io.github.intisy</groupId>
+      <groupId>io.github.baked-libs</groupId>
       <artifactId>dough</artifactId>
-      <version>4.0.6</version>
+      <version>4.0.8</version>
   </dependency>
 ```
 
- * Maven (inside the  file)
+ * Maven (inside the `settings.xml` file)
 ```xml
   <servers>
       <server>
@@ -33,7 +33,7 @@ Dough is Baked Libs' core utility library, forked and lowered to Java 8 for the 
   </servers>
 ```
 
- * Gradle (inside the  or  file)
+ * Gradle (inside the `build.gradle.kts` or `build.gradle` file)
 ```groovy
   repositories {
       maven {
@@ -45,19 +45,19 @@ Dough is Baked Libs' core utility library, forked and lowered to Java 8 for the 
       }
   }
   dependencies {
-      implementation 'io.github.intisy:dough:4.0.6'
+      implementation 'io.github.baked-libs:dough:4.0.8'
   }
 ```
 
 ## Usage in public projects
 
- * Gradle (inside the  or  file)
+ * Gradle (inside the `build.gradle.kts` or `build.gradle` file)
 ```groovy
   plugins {
       id "io.github.intisy.github-gradle" version "1.3.7"
   }
   dependencies {
-      githubImplementation "intisy:dough:4.0.6"
+      githubImplementation "Slimefun5:dough:4.0.8"
   }
 ```
 
@@ -67,7 +67,7 @@ Dough is Baked Libs' core utility library, forked and lowered to Java 8 for the 
 
 ```groovy
 dependencies {
-    githubImplementation "Slimefun5:dough:4.0.6:all"
+    githubImplementation "Slimefun5:dough:4.0.8:all"
 }
 ```
 
@@ -75,17 +75,16 @@ Or depend on individual modules:
 
 ```groovy
 dependencies {
-    githubImplementation "Slimefun5:dough:4.0.6:chat"
-    githubImplementation "Slimefun5:dough:4.0.6:common"
-    githubImplementation "Slimefun5:dough:4.0.6:config"
-    githubImplementation "Slimefun5:dough:4.0.6:data"
-    githubImplementation "Slimefun5:dough:4.0.6:inventories"
-    githubImplementation "Slimefun5:dough:4.0.6:items"
-    githubImplementation "Slimefun5:dough:4.0.6:protection"
-    githubImplementation "Slimefun5:dough:4.0.6:recipes"
-    githubImplementation "Slimefun5:dough:4.0.6:reflection"
-    githubImplementation "Slimefun5:dough:4.0.6:scheduling"
-    githubImplementation "Slimefun5:dough:4.0.6:updater"
+    githubImplementation "Slimefun5:dough:4.0.8:chat"
+    githubImplementation "Slimefun5:dough:4.0.8:common"
+    githubImplementation "Slimefun5:dough:4.0.8:config"
+    githubImplementation "Slimefun5:dough:4.0.8:data"
+    githubImplementation "Slimefun5:dough:4.0.8:inventories"
+    githubImplementation "Slimefun5:dough:4.0.8:items"
+    githubImplementation "Slimefun5:dough:4.0.8:protection"
+    githubImplementation "Slimefun5:dough:4.0.8:recipes"
+    githubImplementation "Slimefun5:dough:4.0.8:reflection"
+    githubImplementation "Slimefun5:dough:4.0.8:scheduling"
 }
 ```
 
@@ -98,4 +97,4 @@ Once you have it installed you can use it like so:
 
 ## License
 
-[![Apache License 2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
+[![MIT License](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
