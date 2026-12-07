@@ -51,7 +51,7 @@ public final class CustomItemStack {
 
 
     public static ItemStack create(ItemStack item, List<String> list) {
-        return create(new ItemStack(item), list.get(0), list.subList(1, list.size()).toArray(new String[0]));
+        return create(item, list.get(0), list.subList(1, list.size()).toArray(new String[0]));
     }
 
     public static ItemStack create(@Nullable Material type, List<String> list) {
