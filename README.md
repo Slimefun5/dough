@@ -18,7 +18,7 @@ Dough is Baked Libs' core utility library, forked and lowered to Java 8 for the 
   <dependency>
       <groupId>io.github.baked-libs</groupId>
       <artifactId>dough</artifactId>
-      <version>4.0.9</version>
+      <version>4.0.10</version>
   </dependency>
 ```
 
@@ -45,7 +45,7 @@ Dough is Baked Libs' core utility library, forked and lowered to Java 8 for the 
       }
   }
   dependencies {
-      implementation 'io.github.baked-libs:dough:4.0.9'
+      implementation 'io.github.baked-libs:dough:4.0.10'
   }
 ```
 
@@ -57,7 +57,7 @@ Dough is Baked Libs' core utility library, forked and lowered to Java 8 for the 
       id "io.github.intisy.github-gradle" version "1.3.7"
   }
   dependencies {
-      githubImplementation "Slimefun5:dough:4.0.9"
+      githubImplementation "Slimefun5:dough:4.0.10"
   }
 ```
 
@@ -67,7 +67,7 @@ Dough is Baked Libs' core utility library, forked and lowered to Java 8 for the 
 
 ```groovy
 dependencies {
-    githubImplementation "Slimefun5:dough:4.0.9:all"
+    githubImplementation "Slimefun5:dough:4.0.10:all"
 }
 ```
 
@@ -75,17 +75,17 @@ Or depend on individual modules:
 
 ```groovy
 dependencies {
-    githubImplementation "Slimefun5:dough:4.0.9:chat"
-    githubImplementation "Slimefun5:dough:4.0.9:common"
-    githubImplementation "Slimefun5:dough:4.0.9:config"
-    githubImplementation "Slimefun5:dough:4.0.9:data"
-    githubImplementation "Slimefun5:dough:4.0.9:inventories"
-    githubImplementation "Slimefun5:dough:4.0.9:items"
-    githubImplementation "Slimefun5:dough:4.0.9:protection"
-    githubImplementation "Slimefun5:dough:4.0.9:recipes"
-    githubImplementation "Slimefun5:dough:4.0.9:reflection"
-    githubImplementation "Slimefun5:dough:4.0.9:scheduling"
-    githubImplementation "Slimefun5:dough:4.0.9:updater"
+    githubImplementation "Slimefun5:dough:4.0.10:chat"
+    githubImplementation "Slimefun5:dough:4.0.10:common"
+    githubImplementation "Slimefun5:dough:4.0.10:config"
+    githubImplementation "Slimefun5:dough:4.0.10:data"
+    githubImplementation "Slimefun5:dough:4.0.10:inventories"
+    githubImplementation "Slimefun5:dough:4.0.10:items"
+    githubImplementation "Slimefun5:dough:4.0.10:protection"
+    githubImplementation "Slimefun5:dough:4.0.10:recipes"
+    githubImplementation "Slimefun5:dough:4.0.10:reflection"
+    githubImplementation "Slimefun5:dough:4.0.10:scheduling"
+    githubImplementation "Slimefun5:dough:4.0.10:updater"
 }
 ```
 
