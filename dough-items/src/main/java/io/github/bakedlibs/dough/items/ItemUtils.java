@@ -264,14 +264,12 @@ public final class ItemUtils {
                     case POTION:
                     case DRAGON_BREATH:
                     case HONEY_BOTTLE:
-                        item.setType(Material.GLASS_BOTTLE);
-                        item.setAmount(1);
+                        replaceWithEmpty(item, Material.GLASS_BOTTLE);
                         return;
                     case WATER_BUCKET:
                     case LAVA_BUCKET:
                     case MILK_BUCKET:
-                        item.setType(Material.BUCKET);
-                        item.setAmount(1);
+                        replaceWithEmpty(item, Material.BUCKET);
                         return;
                     default:
                         break;
@@ -284,6 +282,18 @@ public final class ItemUtils {
                 item.setAmount(item.getAmount() - amount);
             }
         }
+    }
+
+    /**
+     * Turns a consumed bottle or bucket into its plain empty form.
+     *
+     * @implNote {@code setType} keeps the item's meta, so without clearing it the empty bottle would still carry the
+     *           consumed item's name, lore and plugin data, a Slimefun id included.
+     */
+    private static void replaceWithEmpty(@Nonnull ItemStack item, @Nonnull Material empty) {
+        item.setType(empty);
+        item.setItemMeta(null);
+        item.setAmount(1);
     }
 
     private static boolean hasDamageableMeta() {
