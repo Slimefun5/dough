@@ -1,5 +1,6 @@
 {
   "format": 4,
   "name": "dough",
+  "id": "git:f0c4d696ca57e2c42763f637ef53cd94a7ceae38",
   "description": "Library containing a lot of useful utility classes for the everyday Java and Spigot/Paper developer."
 }
